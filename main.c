@@ -136,6 +136,7 @@ int	allocate_stacks(t_stack *a, t_stack *b, int size)
 		return (1);
 	}
 	return (0);
+
 }
 
 void	copy_values(t_stack *a, int *num, int size)
@@ -189,6 +190,85 @@ int	*get_numbers(int argc, char **argv, int *size)
 	return (num);
 }
 
+int check_sorted(int *num, int size)
+{
+	int	i;
+
+	i = 0;
+	while (i < size-1)
+	{
+		if (num[i] > num[i+1])
+			return (0);
+		i++;
+		
+	}
+	return (1);
+}
+
+int sort_index(t_stack *a, int size)
+{
+	int i;
+	int j;
+	int counter;
+
+	i = 0;
+	a->index = malloc(size * sizeof(int));
+	if (!a->index)
+		return (0);
+	while (i <size)
+	{
+		j=0;
+		counter = 0;
+		while (j < size)
+		{
+			if (j!=i && a->values[i]> a->values[j])
+				counter++;
+			j++;
+		}
+		a->index[i] = counter;
+		i++;
+	}
+	return (1);
+}
+
+void clean_up(t_stack *a, t_stack *b, int *num)
+{
+	free(num);
+	free(a->values);
+	free(a->index);
+	free(b->values);
+	write(2, "Error\n", 6);
+}
+
+double calculate_disorder(t_stack *a)
+{
+	double inversions;
+	double	dis;
+	int i;
+	int j;
+
+	if (a->size < 2)
+    	return (0);
+	inversions = 0;
+	i = 0;
+	while (i < a->size)
+	{
+		j = i + 1;
+		while (j < a->size)
+		{
+			if (a->index[i] > a->index[j])
+				inversions++;
+			j++;
+		}
+		i++;
+	}
+	dis = ((double)a->size * ((a->size) - 1))/ 2;
+	dis = (inversions / dis) * 100;
+	return (dis);
+}
+
+quicksort(t_stack a, )
+
 int	main(int argc, char **argv)
 {
 	int		*num;
@@ -197,12 +277,17 @@ int	main(int argc, char **argv)
 	t_stack	b;
 
 	if (argc < 2)
-		return (0);
+		return (1);
 	num = get_numbers(argc, argv, &size);
 	if (!num || check_dup(num, size))
 	{
 		free(num);
 		write(2, "Error\n", 6);
+		return (1);
+	}
+	if (check_sorted(num, size))
+	{
+		free(num);
 		return (1);
 	}
 	if (init_stacks(&a, &b, num, size))
@@ -211,6 +296,9 @@ int	main(int argc, char **argv)
 		write(2, "Error\n", 6);
 		return (1);
 	}
+	if (!sort_index(&a, size))
+		return(clean_up(&a, &b, num), 0);
+	//////////////////calculate_disorder(a);
 	free(num);
 	free(a.values);
 	free(b.values);

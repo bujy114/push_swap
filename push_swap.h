@@ -18,6 +18,7 @@
 typedef struct s_stack
 {
     int     *values;
+    int     *index;
     int     size;
     int     capacity;
 }   t_stack;

@@ -267,7 +267,6 @@ double calculate_disorder(t_stack *a)
 	return (dis);
 }
 
-quicksort(t_stack a, )
 
 int	main(int argc, char **argv)
 {

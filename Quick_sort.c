@@ -21,31 +21,29 @@ int get_pivot(t_stack *stack, int count)
     pivot = (min + max)/2;
     return (pivot);
 }
-
-int part(t_stack *a, t_stack *b, int pivot, int count)
-{
-    int i;
-    int sizeA;
-    int moved_to_b;
-    int rotated;
-
-    rotated = 0;
-    moved_to_b = 0;
-    sizeA = count;
-    i = 0;
-    while (i < sizeA)
-    {
         //************************* make sure zaineh's code handels index and values 
         //************************* make sure zaineh's pb function handels size changing
-        if (a->index[0] > pivot)
+        
+int part_a(t_stack *a, t_stack *b, int pivot, int count)
+{
+    int i;
+    int pushed;
+    int rotated;
+
+    i = 0;
+    pushed = 0;
+    rotated = 0;
+    while (i < count)
+    {
+        if (a->index[0] <= pivot)
+        {
+            pb(a, b);
+            pushed++;
+        }
+        else
         {
             ra(a);
             rotated++;
-        }
-        else if (a->index[0] <= pivot)
-        {
-            pb(a, b);
-            moved_to_b++;
         }
         i++;
     }
@@ -53,22 +51,75 @@ int part(t_stack *a, t_stack *b, int pivot, int count)
     {
         rra(a);
         rotated--;
-    }    
-    return (moved_to_b);
+    }
+    return (pushed);
+}
+
+int part_b(t_stack *a, t_stack *b, int pivot, int count)
+{
+    int i;
+    int pushed;
+    int rotated;
+
+    i = 0;
+    pushed = 0;
+    rotated = 0;
+    while (i < count)
+    {
+        if (b->index[0] > pivot)
+        {
+            pa(a, b);
+            pushed++;
+        }
+        else
+        {
+            rb(b);
+            rotated++;
+        }
+        i++;
+    }
+    while (rotated > 0)
+    {
+        rrb(b);
+        rotated--;
+    }
+    return (pushed);
+}
+
+void    quick_sort_b(t_stack *a, t_stack *b, int count)
+{
+    int pivot;
+    int moved;
+
+    if (count <= 1)
+        return ;
+    pivot = get_pivot(b, count);
+    moved = part_b(a, b, pivot, count);
+    quick_sort_b(a, b, count - moved);
+    quick_sort_a(a, b, moved);
+    while (moved > 0)
+    {
+        pb(a, b);
+        moved--;
+    }
 }
 
 void quick_sort_a(t_stack *a, t_stack *b, int count)
 {
     int pivot;
-    int moved_to_b;
+    int moved;
 
     if (count <= 1)
         return ;
     pivot = get_pivot(a, count);
-    moved_to_b = part(a, b, pivot, count);
-    quick_sort_a(a, b, count - moved_to_b);
-    quick_sort_b(a, b, moved_to_b);
-
+    moved = part_a(a, b, pivot, count);
+    quick_sort_a(a, b, count - moved);
+    quick_sort_b(a, b, moved);
+    while (moved > 0)
+    {
+        pa(a, b);
+        moved--;
+    }
 }
 
 Quick_sort(t_stack a, t_stack b)
